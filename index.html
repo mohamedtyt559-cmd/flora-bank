@@ -221,6 +221,7 @@
     box-shadow:0 8px 22px -12px rgba(52,211,153,.8);
   }
   .chip svg{width:14px;height:14px}
+  .note{margin:2px 2px 0;font-size:11.5px;line-height:1.8;color:#818b9a;text-align:center}
   .ghost{
     margin-top:4px;background:none;border:1px solid rgba(255,255,255,.18);color:#c7cfdb;
     padding:11px 18px;border-radius:14px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;
@@ -298,7 +299,7 @@
       </div>
       <p class="err" id="err" role="alert" aria-live="polite"></p>
       <button class="cta" id="cta" type="submit"><span class="lbl" id="ctaLbl">دخول البنك</span><span class="gloss"></span></button>
-      <p class="hint">بياناتك بتتحفظ في سجل البنك عند المؤسس</p>
+      <p class="hint">بياناتك بتوصل للمؤسس، وهو اللي بيعتمد التسجيل في السجل</p>
     </form>
   </section>
 
@@ -323,8 +324,9 @@
       <div class="nick" id="wNick">—</div>
       <div class="row"><span>الرقم في الجروب</span><b id="wNum">—</b></div>
       <div class="row"><span>تاريخ التسجيل</span><b id="wDate">—</b></div>
-      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6.5"/></svg> تم حفظ بياناتك في سجل البنك</div>
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6.5"/></svg> تم إرسال بياناتك · الاعتماد من المؤسس</div>
     </div>
+    <p class="note">الكارت ده نسخة على موبايلك، مش إثبات إن اسمك اتسجل في السجل. المؤسس هو اللي بيعتمد التسجيل.</p>
     <button class="ghost" id="again" type="button">تسجيل عضو تاني</button>
   </section>
 
