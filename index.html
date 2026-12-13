@@ -736,6 +736,24 @@
     parent.appendChild(e);
     return e;
   }
+  function membersLabel(n){
+    if (n === 1) return "عضو واحد";
+    if (n === 2) return "عضوين";
+    if (n >= 3 && n <= 10) return n + " أعضاء";
+    return n + " عضو";
+  }
+  function slotsLabel(n){
+    if (n === 1) return "خانة واحدة فاضية";
+    if (n === 2) return "خانتين فاضية";
+    if (n >= 3 && n <= 10) return n + " خانات فاضية";
+    return n + " خانة فاضية";
+  }
+  function warnLabel(n){
+    if (n === 1) return "إنذار واحد";
+    if (n === 2) return "إنذارين";
+    if (n >= 3 && n <= 10) return n + " إنذارات";
+    return n + " إنذار";
+  }
   function flowerSVG(){
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><g>' +
       '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)"/>' +
@@ -762,7 +780,7 @@
         var rt = add(card, "div", "rt");
         add(rt, "b", null, r.title);
         var filled = (r.members || []).length;
-        if (filled) add(rt, "span", null, filled + " عضو");
+        if (filled) add(rt, "span", null, membersLabel(filled));
         if (filled){
           var list = add(card, "div", "mlist");
           r.members.forEach(function(m){
@@ -773,7 +791,7 @@
             else if (m.slot) add(row, "span", "slot", "خانة " + m.slot);
           });
         }
-        if (r.empty) add(card, "div", "emptyline", r.empty + " خانات فاضية");
+        if (r.empty) add(card, "div", "emptyline", slotsLabel(r.empty));
       });
     });
 
@@ -781,7 +799,7 @@
     var mg = add(box, "div", "rankcard");
     var mrt = add(mg, "div", "rt");
     add(mrt, "b", null, "الأعضاء المسجلون");
-    add(mrt, "span", null, DATA.members.length + " عضو");
+    add(mrt, "span", null, membersLabel(DATA.members.length));
     var ml = add(mg, "div", "mlist");
     DATA.members.forEach(function(m){
       var row = add(ml, "div", "mrow");
@@ -843,7 +861,7 @@
         var who = add(row, "div", "who");
         add(who, "div", "nm", w.nick);
         add(who, "div", "mt", "آخر إنذار: " + w.last);
-        add(row, "span", "badge pink", w.count + " إنذار");
+        add(row, "span", "badge pink", warnLabel(w.count));
       });
       none.style.display = shown ? "none" : "block";
     }
