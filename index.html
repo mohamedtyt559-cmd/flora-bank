@@ -284,6 +284,35 @@
   .badge.pink{background:linear-gradient(180deg,#ffd0e6,#ff6fae);color:#3d0c22}
   .badge.gold{background:linear-gradient(180deg,#ffeec6,#e9c987);color:#3a2a08}
   .vfoot{margin-top:10px;text-align:center;font-size:11px;color:#6f7887}
+  /* ---------- section content ---------- */
+  .subhead{display:flex;align-items:center;gap:10px;margin:16px 0 2px;font-size:11.5px;font-weight:900;letter-spacing:.16em;color:#cbd3df}
+  .subhead:first-child{margin-top:0}
+  .subhead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.25),transparent)}
+  .rankcard{padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
+  .rankcard .rt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .rankcard .rt b{font-size:13.5px;font-weight:800;color:#fff}
+  .rankcard .rt span{font-size:10.5px;font-weight:800;color:#7f8896;letter-spacing:.06em}
+  .mlist{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .mrow{display:flex;align-items:center;gap:8px;font-size:13px;color:#e9eef5}
+  .mrow i{width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink);flex:0 0 auto}
+  .mrow .ep{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:#0b0c10;background:linear-gradient(180deg,#fff,#cfd6e0);padding:3px 8px;border-radius:999px;flex:0 0 auto}
+  .mrow .slot{margin-inline-start:auto;font-size:10px;color:#7f8896;font-weight:700;flex:0 0 auto}
+  .emptyline{margin-top:8px;font-size:11px;color:#79828f}
+  .ladder{display:flex;flex-direction:column;gap:8px}
+  .lrow{padding:11px 13px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .lrow .nm{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .lrow .nm b{font-size:13.5px;font-weight:800;color:#fff}
+  .lrow .nm span{font-size:10.5px;color:#8d96a4;font-weight:700}
+  .lrow .req{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;color:#dfe6ef;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .pill.pink{color:#ffd0e6;border-color:rgba(255,111,174,.45);background:rgba(255,111,174,.12)}
+  .lrow .nt{margin-top:7px;font-size:11px;color:#8f98a7}
+  .noteCard{padding:12px 14px;border-radius:16px;border:1px solid rgba(233,201,135,.35);background:linear-gradient(180deg,rgba(233,201,135,.14),rgba(233,201,135,.04));font-size:12px;line-height:1.9;color:#f0e4cc}
+  .item .price{margin-inline-start:auto;font-size:11.5px;font-weight:900;color:#0b0c10;background:linear-gradient(180deg,#ffeec6,#e9c987);padding:4px 10px;border-radius:999px;flex:0 0 auto}
+  .search{width:100%;height:46px;border-radius:14px;padding:0 14px;font-family:var(--font);font-size:13.5px;font-weight:600;color:#fff;background:linear-gradient(180deg,#0b0c10,#15171d);border:1px solid rgba(255,255,255,.14);outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.6);-webkit-appearance:none;appearance:none}
+  .search:focus{border-color:rgba(255,111,174,.7);box-shadow:inset 0 2px 10px rgba(0,0,0,.6),0 0 0 3px rgba(255,111,174,.15)}
+  .search::placeholder{color:#6f7887}
+  .none{text-align:center;font-size:12px;color:#8b94a3;padding:16px 0}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
@@ -606,7 +635,7 @@
 /* ---------- the five sections: each chip opens its own view ---------- */
 (function(){
   "use strict";
-  var FLORA = window.FLORA || {};
+
   var viewEl = document.getElementById("view");
   var vtitle = document.getElementById("vtitle");
   var vsub = document.getElementById("vsub");
@@ -615,15 +644,96 @@
   var chipsBox = document.getElementById("chips");
   var current = null;
 
-  function esc(s){
-    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
-      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];
-    });
-  }
-  function el(tag, cls, html){
+  /* ===== data taken from the FLORA BANK workbook (🌸 𝐅𝐋𝐎𝐑𝐀 𝐁𝐀𝐍𝐊) ===== */
+  var DATA = {
+    bankGroups: [
+      { name: "الإدارة العليا", ranks: [
+        { title: "المؤسس", members: [{ nick: "ناروتو", ep: "∞" }] },
+        { title: "نائب المؤس", members: [{ nick: "ميدوريا", ep: "∞" }] }
+      ]},
+      { name: "", ranks: [
+        { title: "الإمبراطور", empty: 1 },
+        { title: "نواب الإمبراطور", empty: 3 },
+        { title: "اللورد", empty: 1 },
+        { title: "نواب اللورد", empty: 3 },
+        { title: "الدوق", empty: 1 },
+        { title: "نواب الدوق", empty: 3 }
+      ]},
+      { name: "الإدارة الخاصة", ranks: [
+        { title: "الأدميرال ⚖️", empty: 1 },
+        { title: "نائب الأدميرال ❄️", empty: 1 },
+        { title: "عميد 🧧", empty: 4 },
+        { title: "التشيبوبوكاي 🐉", empty: 4 },
+        { title: "الفارس ⚔️", members: [{ nick: "نيزوكو", slot: 1 }] },
+        { title: "الملازم 🕵️", members: [{ nick: "ثورفين", slot: 1 }] },
+        { title: "حامل البريق 🏅", empty: 7 },
+        { title: "حامل الراية 🏳️", members: [{ nick: "الوكا", slot: 1 }, { nick: "تانجرو", ep: "80k", slot: 2 }] },
+        { title: "مشرف تدريبي 🥭", members: [{ nick: "استولفو", slot: 1 }, { nick: "غون", slot: 2 }, { nick: "ايرين", slot: 3 }] }
+      ]}
+    ],
+    members: [
+      { letter: "أ", nick: "اوراهارا", ep: "100k" },
+      { letter: "س", nick: "سوهو", ep: "40k" },
+      { letter: "هـ", nick: "هيناتا", ep: "700k" }
+    ],
+    rankNote: "يجب استيفاء شرط التفاعل وعدد الأعضاء معًا، وتُراجع الترقيات من الإدارة العليا.",
+    ranks: [
+      { rank: "مشرف تدريبي", msgs: "200", mem: "—", note: "بداية سلم الترقيات الخاصة" },
+      { rank: "حامل الراية", msgs: "400", mem: "2", note: "" },
+      { rank: "حامل البريق", msgs: "600", mem: "3", note: "" },
+      { rank: "الملازم", msgs: "800", mem: "6", note: "" },
+      { rank: "الفارس", msgs: "1000", mem: "8", note: "" },
+      { rank: "التشيبوبوكاي", msgs: "1200", mem: "10", note: "" },
+      { rank: "عميد", msgs: "1400", mem: "12", note: "" },
+      { rank: "نائب الأدميرال", msgs: "1600", mem: "14", note: "" },
+      { rank: "الأدميرال", msgs: "1800", mem: "16", note: "" },
+      { rank: "نائب الدوق", msgs: "2000", mem: "15", note: "" },
+      { rank: "الدوق", msgs: "2200", mem: "18", note: "" },
+      { rank: "نواب اللورد", msgs: "2400", mem: "21", note: "" },
+      { rank: "اللورد", msgs: "2600", mem: "24", note: "" },
+      { rank: "نواب الإمبراطور", msgs: "2800", mem: "27", note: "" },
+      { rank: "الإمبراطور", msgs: "3000", mem: "30", note: "" },
+      { rank: "نائب المؤسس", msgs: "بالتكليف", mem: "—", note: "يُمنح بالتكليف المباشر من المؤسس" }
+    ],
+    storeGroups: [
+      { name: "الألقاب", items: [
+        { name: "تغيير لقب 🏷️", dur: "بشكل دائم", price: "300K" },
+        { name: "تبادل لقب ♦️", dur: "بشكل دائم", price: "400K" },
+        { name: "حجز لقب 🔱", dur: "مدة شهر", price: "1.6M" },
+        { name: "حجز لقب 🔱", dur: "مدة أسبوع", price: "400K" },
+        { name: "تغيير لقب مؤقت 💳", dur: "مؤقت", price: "150K" }
+      ]},
+      { name: "السفارة", items: [
+        { name: "زيارة", dur: "يومين", price: "1M" }
+      ]},
+      { name: "الحماية", items: [
+        { name: "حماية من السرقة", dur: "3 أو 4 أيام", price: "200K" },
+        { name: "حذف إنذار 🌅", dur: "دائم", price: "200K" },
+        { name: "حذف إنذارين 🟨", dur: "دائم", price: "300K" },
+        { name: "حذف ثلاثة إنذارات 🛡️", dur: "دائم", price: "400K" },
+        { name: "حذف جميع الإنذارات 👑", dur: "دائم", price: "600K" },
+        { name: "حماية اللقب", dur: "3 أيام", price: "350K" }
+      ]}
+    ],
+    storeNote: "في حال مخالفة القوانين وحذف الإنذارات كل شوي، راح يكون فيه طرد مؤبد.",
+    warnings: [
+      { nick: "ثورفين", count: 1, last: "2026/12/11" },
+      { nick: "ايرين", count: 2, last: "2026/12/11" },
+      { nick: "تانجرو", count: 3, last: "2026/12/12" },
+      { nick: "ايتشيغو", count: 1, last: "2026/12/13" }
+    ]
+  };
+
+  /* ---------- tiny DOM helpers ---------- */
+  function el(tag, cls, text){
     var e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (html != null) e.innerHTML = html;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(parent, tag, cls, text){
+    var e = el(tag, cls, text);
+    parent.appendChild(e);
     return e;
   }
   function flowerSVG(){
@@ -637,67 +747,122 @@
   }
   function emptyState(box, head, text){
     var w = el("div", "empty");
-    w.appendChild(el("div", "ic", flowerSVG()));
-    w.appendChild(el("h4", null, esc(head)));
-    w.appendChild(el("p", null, esc(text)));
+    w.appendChild(el("div", "ic", null)).innerHTML = flowerSVG();
+    add(w, "h4", null, head);
+    add(w, "p", null, text);
     box.appendChild(w);
   }
-  function item(nm, mt, badge, badgeCls){
-    var w = el("div", "item");
-    var who = el("div", "who");
-    who.appendChild(el("div", "nm", esc(nm)));
-    if (mt) who.appendChild(el("div", "mt", esc(mt)));
-    w.appendChild(who);
-    if (badge) w.appendChild(el("span", "badge" + (badgeCls ? " " + badgeCls : ""), esc(badge)));
-    return w;
+
+  /* ---------- 1. قسم البنك ---------- */
+  function bankView(box){
+    DATA.bankGroups.forEach(function(g){
+      if (g.name) add(box, "div", "subhead", g.name);
+      g.ranks.forEach(function(r){
+        var card = add(box, "div", "rankcard");
+        var rt = add(card, "div", "rt");
+        add(rt, "b", null, r.title);
+        var filled = (r.members || []).length;
+        if (filled) add(rt, "span", null, filled + " عضو");
+        if (filled){
+          var list = add(card, "div", "mlist");
+          r.members.forEach(function(m){
+            var row = add(list, "div", "mrow");
+            add(row, "i");
+            add(row, "span", null, m.nick);
+            if (m.ep) add(row, "span", "ep", m.ep);
+            else if (m.slot) add(row, "span", "slot", "خانة " + m.slot);
+          });
+        }
+        if (r.empty) add(card, "div", "emptyline", r.empty + " خانات فاضية");
+      });
+    });
+
+    add(box, "div", "subhead", "الأعضاء");
+    var mg = add(box, "div", "rankcard");
+    var mrt = add(mg, "div", "rt");
+    add(mrt, "b", null, "الأعضاء المسجلون");
+    add(mrt, "span", null, DATA.members.length + " عضو");
+    var ml = add(mg, "div", "mlist");
+    DATA.members.forEach(function(m){
+      var row = add(ml, "div", "mrow");
+      add(row, "i");
+      add(row, "span", null, m.letter + " · " + m.nick);
+      if (m.ep) add(row, "span", "ep", m.ep);
+    });
+    add(mg, "div", "emptyline", "باقي الخانات فاضية، 15 خانة لكل حرف في ملف البنك");
+  }
+
+  /* ---------- 2. شروط الترقيات ---------- */
+  function ranksView(box){
+    add(box, "div", "noteCard", DATA.rankNote);
+    var wrap = add(box, "div", "ladder");
+    DATA.ranks.forEach(function(r, i){
+      var row = add(wrap, "div", "lrow");
+      var nm = add(row, "div", "nm");
+      add(nm, "b", null, r.rank);
+      add(nm, "span", null, String(i + 1));
+      var req = add(row, "div", "req");
+      add(req, "span", "pill pink", "الرسائل يوميًا: " + r.msgs);
+      add(req, "span", "pill", "الأعضاء أسبوعيًا: " + r.mem);
+      if (r.note) add(row, "div", "nt", r.note);
+    });
+  }
+
+  /* ---------- 3. المتجر ---------- */
+  function storeView(box){
+    DATA.storeGroups.forEach(function(g){
+      add(box, "div", "subhead", g.name);
+      g.items.forEach(function(it){
+        var row = add(box, "div", "item");
+        var who = add(row, "div", "who");
+        add(who, "div", "nm", it.name);
+        add(who, "div", "mt", it.dur);
+        add(row, "span", "price", it.price);
+      });
+    });
+    add(box, "div", "noteCard", DATA.storeNote);
+  }
+
+  /* ---------- 4. الإنذارات ---------- */
+  function warningsView(box){
+    var input = add(box, "input", "search");
+    input.type = "search";
+    input.placeholder = "ابحث باللقب";
+    input.setAttribute("aria-label", "ابحث باللقب");
+    var list = add(box, "div", "ladder");
+    var none = add(box, "div", "none", "مفيش عضو باللقب ده");
+    none.style.display = "none";
+
+    function render(q){
+      list.innerHTML = "";
+      var shown = 0;
+      DATA.warnings.forEach(function(w){
+        if (q && w.nick.indexOf(q) === -1) return;
+        shown++;
+        var row = add(list, "div", "item");
+        var who = add(row, "div", "who");
+        add(who, "div", "nm", w.nick);
+        add(who, "div", "mt", "آخر إنذار: " + w.last);
+        add(row, "span", "badge pink", w.count + " إنذار");
+      });
+      none.style.display = shown ? "none" : "block";
+    }
+    input.addEventListener("input", function(){ render(input.value.trim()); });
+    render("");
+  }
+
+  /* ---------- 5. الإدارات ---------- */
+  function departmentsView(box){
+    emptyState(box, "لسه مفيش إدارات متسجلة",
+      "الإدارات هتظهر هنا أول ما المؤسس يضيفها في ملف البنك: اسم الإدارة، الليدر، النائب، وأعضاء الإدارة.");
   }
 
   var SECTIONS = {
-    bank: {
-      title: "قسم البنك", sub: "الأعضاء والرتب",
-      render: function(box){
-        var ms = FLORA.members || [];
-        if (!ms.length) return emptyState(box, "لسه مفيش أعضاء هنا", "أول ما المؤسس يعتمد الأعضاء، هيظهر هنا اسم كل عضو في الجروب ورتبته وعدد الأيام المتبقية.");
-        ms.forEach(function(m){
-          box.appendChild(item(m.nick, m.daysLeft != null ? ("فاضل " + m.daysLeft + " يوم") : "عضو في الجروب", m.rank || "عضو", "pink"));
-        });
-      }
-    },
-    store: {
-      title: "المتجر", sub: "حاجات البنك",
-      render: function(box){
-        var s = FLORA.store || [];
-        if (!s.length) return emptyState(box, "المتجر لسه بيتجهز", "المنتجات وأسعارها هتظهر هنا أول ما المؤسس يضيفها.");
-        s.forEach(function(p){ box.appendChild(item(p.name, p.note || "", p.price, "gold")); });
-      }
-    },
-    ranks: {
-      title: "شروط الترقيات", sub: "سلم الترقيات",
-      render: function(box){
-        var r = FLORA.ranks || [];
-        if (!r.length) return emptyState(box, "سلم الترقيات لسه مش متسجل", "هيتحط هنا شرط كل ترقية وعدد الأعضاء المطلوب للوصول ليها.");
-        r.forEach(function(x){ box.appendChild(item(x.name || x.rank, x.note || "", x.required != null ? (x.required + " عضو") : "", "")); });
-      }
-    },
-    departments: {
-      title: "الإدارات", sub: "الليدر والنائب والأعضاء",
-      render: function(box){
-        var d = FLORA.departments || [];
-        if (!d.length) return emptyState(box, "لسه مفيش إدارات متسجلة", "كل إدارة هتبان هنا لوحدها: الليدر، النائب، وأعضاء الإدارة.");
-        d.forEach(function(x){
-          var n = (x.members || []).length;
-          box.appendChild(item(x.name, "الليدر: " + (x.leader || "—") + " · النائب: " + (x.deputy || "—"), n + " عضو", ""));
-        });
-      }
-    },
-    warnings: {
-      title: "الإنذارات", sub: "سجل الإنذارات",
-      render: function(box){
-        var w = FLORA.warnings || [];
-        if (!w.length) return emptyState(box, "مفيش إنذارات متسجلة", "أي إنذار على عضو هيظهر هنا بتاريخه وعدد إنذاراته.");
-        w.forEach(function(x){ box.appendChild(item(x.nick, "آخر إنذار: " + (x.lastDate || "—"), (x.count != null ? x.count : 0) + " إنذار", "pink")); });
-      }
-    }
+    bank:        { title: "قسم البنك",       sub: "الأعضاء والرتب",          render: bankView },
+    store:       { title: "المتجر",           sub: "حاجات البنك",             render: storeView },
+    ranks:       { title: "شروط الترقيات",    sub: "سلم الترقيات",            render: ranksView },
+    departments: { title: "الإدارات",         sub: "الليدر والنائب والأعضاء",  render: departmentsView },
+    warnings:    { title: "الإنذارات",        sub: "سجل الإنذارات",           render: warningsView }
   };
   var ORDER = ["bank", "store", "ranks", "departments", "warnings"];
 
@@ -708,7 +873,8 @@
       var b = el("button", "tag");
       b.type = "button";
       b.setAttribute("data-sec", k);
-      b.innerHTML = "<i></i>" + esc(SECTIONS[k].title);
+      b.appendChild(el("i"));
+      b.appendChild(document.createTextNode(SECTIONS[k].title));
       b.addEventListener("click", function(){ openSection(k); });
       chipsBox.appendChild(b);
     });
@@ -725,7 +891,7 @@
     document.body.classList.add("viewing");
     viewEl.classList.remove("out");
     viewEl.classList.add("on");
-    window.scrollTo({top:0, behavior:"smooth"});
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function hideSection(animate){
     if (!current) return;
@@ -737,7 +903,7 @@
   }
   function openSection(k){
     if (!SECTIONS[k]) return;
-    try { history.pushState({sec:k}, "", "#/" + k); } catch(e){ location.hash = "#/" + k; }
+    try { history.pushState({ sec: k }, "", "#/" + k); } catch(e){ location.hash = "#/" + k; }
     showSection(k);
   }
   function goBack(){
