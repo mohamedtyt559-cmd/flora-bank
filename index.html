@@ -241,6 +241,49 @@
   .tag i{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink);font-style:normal}
   .soon{margin:12px 0 0;text-align:center;font-size:11.5px;color:#6f7887}
   .foot{margin-top:2px;font-size:10.5px;letter-spacing:.24em;color:#4d5563;font-weight:700}
+  /* ---------- section views ---------- */
+  body.viewing .gate,body.viewing .welcome,body.viewing .teaser{display:none!important}
+  .tag{cursor:pointer;border:0;font-family:var(--font);transition:transform .18s,box-shadow .25s,border-color .25s,background .25s}
+  .tag::after{content:"";width:6px;height:6px;border-left:1.6px solid #98a1b0;border-bottom:1.6px solid #98a1b0;transform:rotate(45deg);margin-inline-start:3px}
+  .tag:hover{border-color:rgba(255,255,255,.32);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05))}
+  .tag:active{transform:scale(.96)}
+  .tag:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  .view{display:none;flex-direction:column;gap:6px}
+  .view.on{display:flex;animation:viewIn .42s cubic-bezier(.2,.9,.2,1) both}
+  .view.out{animation:viewOut .2s ease forwards}
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes viewOut{to{opacity:0;transform:translateY(10px) scale(.99)}}
+  .vhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .back{flex:0 0 auto;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;cursor:pointer;
+    border:1px solid rgba(255,255,255,.18);color:#fff;
+    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -16px #000;transition:.18s}
+  .back:active{transform:scale(.95)}
+  .back svg{width:20px;height:20px}
+  .vtitles{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .vtitle{margin:0;font-size:19px;font-weight:900;
+    background:linear-gradient(180deg,#fff,#dbe1ea 55%,#98a1b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .vsub{margin:0;font-size:11px;letter-spacing:.18em;color:#8d96a4;font-weight:700}
+  .vbody{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 16px;border-radius:18px;
+    border:1px dashed rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+  .empty .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,rgba(255,158,203,.45),rgba(255,111,174,.1));
+    border:1px solid rgba(255,111,174,.4);box-shadow:0 0 22px -6px rgba(255,111,174,.7)}
+  .empty .ic svg{width:24px;height:24px}
+  .empty h4{margin:4px 0 0;font-size:15px;font-weight:800;color:#fff}
+  .empty p{margin:0;font-size:12.5px;line-height:1.9;color:#8f98a7;max-width:33ch}
+  .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .item .who{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .item .nm{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .mt{font-size:11px;color:#8b94a3}
+  .badge{flex:0 0 auto;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;color:#0b0c10;
+    background:linear-gradient(180deg,#fff,#cfd6e0);box-shadow:0 6px 14px -10px #000}
+  .badge.pink{background:linear-gradient(180deg,#ffd0e6,#ff6fae);color:#3d0c22}
+  .badge.gold{background:linear-gradient(180deg,#ffeec6,#e9c987);color:#3a2a08}
+  .vfoot{margin-top:10px;text-align:center;font-size:11px;color:#6f7887}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
@@ -288,7 +331,7 @@
 
     <form id="form" novalidate>
       <div class="field">
-        <input id="num" name="num" type="text" inputmode="numeric" autocomplete="off" placeholder=" " maxlength="10" enterkeyhint="next">
+        <input id="num" name="num" type="text" inputmode="numeric" autocomplete="off" placeholder=" " maxlength="11" enterkeyhint="next">
         <label for="num">رقمك في الجروب</label>
         <span class="bar"></span>
       </div>
@@ -333,7 +376,20 @@
   <section class="teaser">
     <h3>أقسام البنك</h3>
     <div class="chips" id="chips"></div>
-    <p class="soon">الأقسام والدورات والترقيات هتتفتح قريب</p>
+    <p class="soon">دوس على أي قسم تشوف اللي جوّاه</p>
+  </section>
+
+  <section class="panel view" id="view" aria-live="polite">
+    <div class="vhead">
+      <button class="back" id="back" type="button" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="vtitles">
+        <h3 class="vtitle" id="vtitle">—</h3>
+        <p class="vsub" id="vsub">FLORA BANK</p>
+      </div>
+    </div>
+    <div class="vbody" id="vbody"></div>
   </section>
   <div class="foot">FLORA BANK</div>
 </main>
@@ -356,7 +412,9 @@
     members: [],     /* {nick, number, rank, daysLeft, notes} */
     departments: [], /* {name, leader, deputy, members:[]} */
     courses: [],     /* {nick, joined, count, last, rank} */
-    ranks: []        /* {name, required, note} */
+    ranks: [],       /* {name, required, note} */
+    store: [],       /* {name, price, note} */
+    warnings: []     /* {nick, count, lastDate} */
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -415,7 +473,7 @@
       return String.fromCharCode(d.charCodeAt(0) - 0x06F0 + 48);
     });
   }
-  function cleanNumber(v){ return toAsciiDigits(v).replace(/[^\d]/g,"").slice(0,10); }
+  function cleanNumber(v){ return toAsciiDigits(v).replace(/[^\d]/g,"").slice(0,11); }
   function cleanNick(v){ return String(v).replace(/\s+/g," ").trim().slice(0,40); }
   function showErr(msg){
     errEl.textContent = msg;
@@ -487,7 +545,7 @@
     var nick = cleanNick(nickEl.value);
 
     if (!number) { numEl.focus(); return showErr("اكتب رقمك في الجروب"); }
-    if (number.length < 1) { numEl.focus(); return showErr("الرقم مش مظبوط"); }
+    if (!/^0\d{10}$/.test(number)) { numEl.focus(); return showErr("الرقم لازم 11 رقم ويبدأ بـ 0، مثال: 01093468758"); }
     if (!nick) { nickEl.focus(); return showErr("اكتب لقبك في الجروب"); }
     if (nick.length < 2) { nickEl.focus(); return showErr("اللقب قصير أوي"); }
 
@@ -542,6 +600,162 @@
   })();
 
   window.FLORA = FLORA;
+})();
+</script>
+<script>
+/* ---------- the five sections: each chip opens its own view ---------- */
+(function(){
+  "use strict";
+  var FLORA = window.FLORA || {};
+  var viewEl = document.getElementById("view");
+  var vtitle = document.getElementById("vtitle");
+  var vsub = document.getElementById("vsub");
+  var vbody = document.getElementById("vbody");
+  var backBtn = document.getElementById("back");
+  var chipsBox = document.getElementById("chips");
+  var current = null;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];
+    });
+  }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function flowerSVG(){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><g>' +
+      '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)"/>' +
+      '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)" transform="rotate(72 50 50)"/>' +
+      '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)" transform="rotate(144 50 50)"/>' +
+      '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)" transform="rotate(216 50 50)"/>' +
+      '<ellipse cx="50" cy="26" rx="14" ry="21" fill="url(#petG)" transform="rotate(288 50 50)"/>' +
+      '<circle cx="50" cy="50" r="11" fill="url(#coreG)"/></g></svg>';
+  }
+  function emptyState(box, head, text){
+    var w = el("div", "empty");
+    w.appendChild(el("div", "ic", flowerSVG()));
+    w.appendChild(el("h4", null, esc(head)));
+    w.appendChild(el("p", null, esc(text)));
+    box.appendChild(w);
+  }
+  function item(nm, mt, badge, badgeCls){
+    var w = el("div", "item");
+    var who = el("div", "who");
+    who.appendChild(el("div", "nm", esc(nm)));
+    if (mt) who.appendChild(el("div", "mt", esc(mt)));
+    w.appendChild(who);
+    if (badge) w.appendChild(el("span", "badge" + (badgeCls ? " " + badgeCls : ""), esc(badge)));
+    return w;
+  }
+
+  var SECTIONS = {
+    bank: {
+      title: "قسم البنك", sub: "الأعضاء والرتب",
+      render: function(box){
+        var ms = FLORA.members || [];
+        if (!ms.length) return emptyState(box, "لسه مفيش أعضاء هنا", "أول ما المؤسس يعتمد الأعضاء، هيظهر هنا اسم كل عضو في الجروب ورتبته وعدد الأيام المتبقية.");
+        ms.forEach(function(m){
+          box.appendChild(item(m.nick, m.daysLeft != null ? ("فاضل " + m.daysLeft + " يوم") : "عضو في الجروب", m.rank || "عضو", "pink"));
+        });
+      }
+    },
+    store: {
+      title: "المتجر", sub: "حاجات البنك",
+      render: function(box){
+        var s = FLORA.store || [];
+        if (!s.length) return emptyState(box, "المتجر لسه بيتجهز", "المنتجات وأسعارها هتظهر هنا أول ما المؤسس يضيفها.");
+        s.forEach(function(p){ box.appendChild(item(p.name, p.note || "", p.price, "gold")); });
+      }
+    },
+    ranks: {
+      title: "شروط الترقيات", sub: "سلم الترقيات",
+      render: function(box){
+        var r = FLORA.ranks || [];
+        if (!r.length) return emptyState(box, "سلم الترقيات لسه مش متسجل", "هيتحط هنا شرط كل ترقية وعدد الأعضاء المطلوب للوصول ليها.");
+        r.forEach(function(x){ box.appendChild(item(x.name || x.rank, x.note || "", x.required != null ? (x.required + " عضو") : "", "")); });
+      }
+    },
+    departments: {
+      title: "الإدارات", sub: "الليدر والنائب والأعضاء",
+      render: function(box){
+        var d = FLORA.departments || [];
+        if (!d.length) return emptyState(box, "لسه مفيش إدارات متسجلة", "كل إدارة هتبان هنا لوحدها: الليدر، النائب، وأعضاء الإدارة.");
+        d.forEach(function(x){
+          var n = (x.members || []).length;
+          box.appendChild(item(x.name, "الليدر: " + (x.leader || "—") + " · النائب: " + (x.deputy || "—"), n + " عضو", ""));
+        });
+      }
+    },
+    warnings: {
+      title: "الإنذارات", sub: "سجل الإنذارات",
+      render: function(box){
+        var w = FLORA.warnings || [];
+        if (!w.length) return emptyState(box, "مفيش إنذارات متسجلة", "أي إنذار على عضو هيظهر هنا بتاريخه وعدد إنذاراته.");
+        w.forEach(function(x){ box.appendChild(item(x.nick, "آخر إنذار: " + (x.lastDate || "—"), (x.count != null ? x.count : 0) + " إنذار", "pink")); });
+      }
+    }
+  };
+  var ORDER = ["bank", "store", "ranks", "departments", "warnings"];
+
+  function buildChips(){
+    if (!chipsBox) return;
+    chipsBox.innerHTML = "";
+    ORDER.forEach(function(k){
+      var b = el("button", "tag");
+      b.type = "button";
+      b.setAttribute("data-sec", k);
+      b.innerHTML = "<i></i>" + esc(SECTIONS[k].title);
+      b.addEventListener("click", function(){ openSection(k); });
+      chipsBox.appendChild(b);
+    });
+  }
+
+  function showSection(k){
+    var s = SECTIONS[k];
+    if (!s) return;
+    current = k;
+    vtitle.textContent = s.title;
+    vsub.textContent = s.sub;
+    vbody.innerHTML = "";
+    s.render(vbody);
+    document.body.classList.add("viewing");
+    viewEl.classList.remove("out");
+    viewEl.classList.add("on");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function hideSection(animate){
+    if (!current) return;
+    current = null;
+    document.body.classList.remove("viewing");
+    if (animate === false){ viewEl.classList.remove("on", "out"); return; }
+    viewEl.classList.add("out");
+    setTimeout(function(){ viewEl.classList.remove("on", "out"); }, 200);
+  }
+  function openSection(k){
+    if (!SECTIONS[k]) return;
+    try { history.pushState({sec:k}, "", "#/" + k); } catch(e){ location.hash = "#/" + k; }
+    showSection(k);
+  }
+  function goBack(){
+    if (history.state && history.state.sec){ history.back(); return; }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+    hideSection();
+  }
+  function route(){
+    var m = /^#\/([a-z]+)$/.exec(location.hash || "");
+    if (m && SECTIONS[m[1]]) showSection(m[1]);
+    else hideSection(false);
+  }
+
+  if (backBtn) backBtn.addEventListener("click", goBack);
+  window.addEventListener("popstate", route);
+  window.addEventListener("hashchange", route);
+  buildChips();
+  route();
 })();
 </script>
 </body>
