@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLORA BANK</title>
 <meta name="theme-color" content="#08080a">
-<meta name="description" content="FLORA BANK — سجّل رقمك ولقبك في الجروب.">
+<meta name="description" content="FLORA BANK — سجّل رقمك ورقم فرعك.">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,6 +184,7 @@
   /* ---------- welcome ---------- */
   .welcome{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center}
   .welcome.on{display:flex;animation:panelIn .7s cubic-bezier(.2,.9,.2,1) both}
+  .done{margin:2px 0 0;font-size:clamp(21px,6.2vw,26px);font-weight:900;text-align:center;background:linear-gradient(180deg,#fff,#dbe1ea 55%,#98a1b0);-webkit-background-clip:text;background-clip:text;color:transparent}
   .bloom{width:86px;height:86px;filter:drop-shadow(0 10px 26px rgba(255,111,174,.55))}
   .bloom svg{animation:bloomIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
   @keyframes bloomIn{0%{transform:scale(.2) rotate(-40deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
@@ -230,6 +231,7 @@
   .ghost:hover{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.05)}
   /* ---------- teaser ---------- */
   .teaser{width:100%;max-width:430px;animation:panelIn 1s .15s cubic-bezier(.2,.9,.2,1) both}
+  .teaser[hidden]{display:none!important}
   .teaser h3{margin:0 0 10px;font-size:12px;letter-spacing:.24em;color:#8d96a4;font-weight:800;text-align:center}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .tag{
@@ -365,13 +367,13 @@
         <span class="bar"></span>
       </div>
       <div class="field">
-        <input id="nick" name="nick" type="text" autocomplete="off" placeholder=" " maxlength="40" enterkeyhint="go">
-        <label for="nick">لقبك في الجروب</label>
+        <input id="branch" name="branch" type="text" inputmode="numeric" autocomplete="off" placeholder=" " maxlength="6" enterkeyhint="go">
+        <label for="branch">رقم الفرع</label>
         <span class="bar"></span>
       </div>
       <p class="err" id="err" role="alert" aria-live="polite"></p>
-      <button class="cta" id="cta" type="submit"><span class="lbl" id="ctaLbl">دخول البنك</span><span class="gloss"></span></button>
-      <p class="hint">بياناتك بتوصل للمؤسس، وهو اللي بيعتمد التسجيل في السجل</p>
+      <button class="cta" id="cta" type="submit"><span class="lbl" id="ctaLbl">تسجيل</span><span class="gloss"></span></button>
+      <p class="hint">رقمك ورقم فرعك بيتحفظوا في سجل البنك</p>
     </form>
   </section>
 
@@ -388,21 +390,11 @@
         </g>
       </svg>
     </div>
-    <p class="hi">أهلاً بك في</p>
-    <h2 class="wordmark small">FLORA BANK</h2>
-    <div class="card">
-      <div class="holo"></div>
-      <div class="top"><span class="k">MEMBER</span><span class="k">FLORA</span></div>
-      <div class="nick" id="wNick">—</div>
-      <div class="row"><span>الرقم في الجروب</span><b id="wNum">—</b></div>
-      <div class="row"><span>تاريخ التسجيل</span><b id="wDate">—</b></div>
-      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6.5"/></svg> تم إرسال بياناتك · الاعتماد من المؤسس</div>
-    </div>
-    <p class="note">الكارت ده نسخة على موبايلك، مش إثبات إن اسمك اتسجل في السجل. المؤسس هو اللي بيعتمد التسجيل.</p>
+    <h2 class="done">تم التسجيل بنجاح</h2>
     <button class="ghost" id="again" type="button">تسجيل عضو تاني</button>
   </section>
 
-  <section class="teaser">
+  <section class="teaser" hidden>
     <h3>أقسام البنك</h3>
     <div class="chips" id="chips"></div>
     <p class="soon">دوس على أي قسم تشوف اللي جوّاه</p>
@@ -432,8 +424,8 @@
   /* ===== config: the bank's Google Form (writes into the FLORA BANK sheet) ===== */
   var ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSenRyBDNEXXVT9VjN1s3a17V4uKEWJLM4q0zD3WI5TBHNVMEw/formResponse";
   var FIELD_NUMBER = "entry.998855909";  /* رقمك في الجروب */
-  var FIELD_NICK   = "entry.1354367915"; /* لقبك في الجروب  */
-  var STORE_KEY = "flora.member.v1";
+  var FIELD_BRANCH = "entry.1354367915"; /* رقم الفرع */
+  var STORE_KEY = "flora.member.v2";
 
   /* ===== data the bank can grow into, without touching the layout ===== */
   var FLORA = {
@@ -448,7 +440,8 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var gate = $("gate"), welcome = $("welcome"), form = $("form"), cta = $("cta"),
-      ctaLbl = $("ctaLbl"), errEl = $("err"), numEl = $("num"), nickEl = $("nick");
+      ctaLbl = $("ctaLbl"), errEl = $("err"), numEl = $("num"), branchEl = $("branch"),
+      teaserEl = document.querySelector(".teaser");
 
   /* ---------- decorative petals ---------- */
   (function petals(){
@@ -521,10 +514,10 @@
   }
 
   /* ---------- send the entry to the bank's sheet ---------- */
-  function sendToBank(number, nick){
+  function sendToBank(number, branch){
     var data = new FormData();
     data.append(FIELD_NUMBER, number);
-    data.append(FIELD_NICK, nick);
+    data.append(FIELD_BRANCH, branch);
 
     /* primary: a plain cross-origin form POST (works from a static page, no keys) */
     var viaFetch = fetch(ENDPOINT, { method:"POST", mode:"no-cors", body:data })
@@ -537,7 +530,7 @@
       return new Promise(function(resolve){
         var f = document.createElement("form");
         f.method = "POST"; f.action = ENDPOINT; f.target = "gf-sink"; f.style.display = "none";
-        [[FIELD_NUMBER,number],[FIELD_NICK,nick]].forEach(function(pair){
+        [[FIELD_NUMBER,number],[FIELD_BRANCH,branch]].forEach(function(pair){
           var i = document.createElement("input");
           i.type = "hidden"; i.name = pair[0]; i.value = pair[1];
           f.appendChild(i);
@@ -553,15 +546,29 @@
     });
   }
 
-  /* ---------- show the member card ---------- */
-  function showWelcome(member){
-    $("wNick").textContent = member.nick;
-    $("wNum").textContent = member.number;
-    $("wDate").textContent = member.dateLabel || arDate(new Date(member.ts || Date.now()));
+  /* ---------- the bank stays shut until the visitor registers ---------- */
+  var unlocked = false;
+  function unlock(){
+    if (unlocked) return;
+    unlocked = true;
+    window.floraUnlocked = true;
+    if (teaserEl) teaserEl.hidden = false;
+    document.dispatchEvent(new Event("flora:unlocked"));
+  }
+  function relock(){
+    unlocked = false;
+    window.floraUnlocked = false;
+    if (teaserEl) teaserEl.hidden = true;
+    document.dispatchEvent(new Event("flora:locked"));
+  }
+
+  /* ---------- success: one line, then the bank opens ---------- */
+  function showSuccess(){
     gate.classList.add("out");
     setTimeout(function(){
       gate.hidden = true;
       welcome.classList.add("on");
+      unlock();
       if (navigator.vibrate) { try { navigator.vibrate([12,40,18]); } catch(e){} }
     }, 460);
   }
@@ -571,27 +578,25 @@
     e.preventDefault();
     clearErr();
     var number = cleanNumber(numEl.value);
-    var nick = cleanNick(nickEl.value);
+    var branch = cleanNumber(branchEl.value);
 
-    if (!number) { numEl.focus(); return showErr("اكتب رقمك في الجروب"); }
+    if (!number) { numEl.focus(); return showErr("اكتب رقمك"); }
     if (!/^0\d{10}$/.test(number)) { numEl.focus(); return showErr("الرقم لازم 11 رقم ويبدأ بـ 0، مثال: 01093468758"); }
-    if (!nick) { nickEl.focus(); return showErr("اكتب لقبك في الجروب"); }
-    if (nick.length < 2) { nickEl.focus(); return showErr("اللقب قصير أوي"); }
+    if (!branch) { branchEl.focus(); return showErr("اكتب رقم فرعك"); }
 
     cta.disabled = true;
     ctaLbl.innerHTML = 'بيتم التسجيل<span class="dots"></span>';
 
-    var member = { number:number, nick:nick, ts:Date.now() };
-    member.dateLabel = arDate(new Date(member.ts));
+    var member = { number:number, branch:branch, ts:Date.now() };
 
     var started = Date.now();
-    sendToBank(number, nick).then(function(){
+    sendToBank(number, branch).then(function(){
       var wait = Math.max(0, 900 - (Date.now() - started));
       setTimeout(function(){
         try { localStorage.setItem(STORE_KEY, JSON.stringify(member)); } catch(err){}
-        showWelcome(member);
+        showSuccess();
         cta.disabled = false;
-        ctaLbl.textContent = "دخول البنك";
+        ctaLbl.textContent = "تسجيل";
       }, wait);
     });
   });
@@ -600,7 +605,11 @@
     var v = cleanNumber(numEl.value);
     if (v !== numEl.value) numEl.value = v;
   });
-  nickEl.addEventListener("keydown", function(e){
+  branchEl.addEventListener("input", function(){
+    var v = cleanNumber(branchEl.value);
+    if (v !== branchEl.value) branchEl.value = v;
+  });
+  branchEl.addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", {cancelable:true})); }
   });
 
@@ -610,8 +619,9 @@
     welcome.classList.remove("on");
     gate.hidden = false;
     gate.classList.remove("out");
-    numEl.value = ""; nickEl.value = "";
+    numEl.value = ""; branchEl.value = "";
     clearErr();
+    relock();
     setTimeout(function(){ numEl.focus(); }, 120);
   });
 
@@ -621,9 +631,11 @@
     if (!raw) return;
     try {
       var m = JSON.parse(raw);
-      if (m && m.nick && m.number) {
+      if (m && m.number && m.branch) {
         gate.hidden = true;
-        showWelcome(m);
+        gate.classList.remove("out");
+        welcome.classList.add("on");
+        unlock();
       }
     } catch(e){}
   })();
@@ -642,7 +654,19 @@
   var vbody = document.getElementById("vbody");
   var backBtn = document.getElementById("back");
   var chipsBox = document.getElementById("chips");
+  var teaserBox = document.querySelector(".teaser");
   var current = null;
+
+  /* nothing inside the bank is reachable until the gate unlocks it */
+  if (window.floraUnlocked && teaserBox) teaserBox.hidden = false;
+  document.addEventListener("flora:unlocked", function(){
+    if (teaserBox) teaserBox.hidden = false;
+  });
+  document.addEventListener("flora:locked", function(){
+    if (teaserBox) teaserBox.hidden = true;
+    hideSection(false);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  });
 
   /* ===== data taken from the FLORA BANK workbook (🌸 𝐅𝐋𝐎𝐑𝐀 𝐁𝐀𝐍𝐊) ===== */
   var DATA = {
@@ -899,6 +923,7 @@
   }
 
   function showSection(k){
+    if (!window.floraUnlocked) return;
     var s = SECTIONS[k];
     if (!s) return;
     current = k;
@@ -920,7 +945,7 @@
     setTimeout(function(){ viewEl.classList.remove("on", "out"); }, 200);
   }
   function openSection(k){
-    if (!SECTIONS[k]) return;
+    if (!SECTIONS[k] || !window.floraUnlocked) return;
     try { history.pushState({ sec: k }, "", "#/" + k); } catch(e){ location.hash = "#/" + k; }
     showSection(k);
   }
@@ -944,3 +969,4 @@
 </script>
 </body>
 </html>
+
