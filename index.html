@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLORA BANK</title>
 <meta name="theme-color" content="#08080a">
-<meta name="description" content="FLORA BANK — سجّل رقمك ورقم فرعك.">
+<meta name="description" content="FLORA BANK — سجّل رقمك ولقبك في الجروب.">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -367,13 +367,13 @@
         <span class="bar"></span>
       </div>
       <div class="field">
-        <input id="branch" name="branch" type="text" inputmode="numeric" autocomplete="off" placeholder=" " maxlength="6" enterkeyhint="go">
-        <label for="branch">رقم الفرع</label>
+        <input id="nick" name="nick" type="text" autocomplete="off" placeholder=" " maxlength="40" enterkeyhint="go">
+        <label for="nick">لقبك في الجروب</label>
         <span class="bar"></span>
       </div>
       <p class="err" id="err" role="alert" aria-live="polite"></p>
       <button class="cta" id="cta" type="submit"><span class="lbl" id="ctaLbl">تسجيل</span><span class="gloss"></span></button>
-      <p class="hint">رقمك ورقم فرعك بيتحفظوا في سجل البنك</p>
+      <p class="hint">رقمك ولقبك بيتحفظوا في سجل البنك</p>
     </form>
   </section>
 
@@ -424,7 +424,7 @@
   /* ===== config: the bank's Google Form (writes into the FLORA BANK sheet) ===== */
   var ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSenRyBDNEXXVT9VjN1s3a17V4uKEWJLM4q0zD3WI5TBHNVMEw/formResponse";
   var FIELD_NUMBER = "entry.998855909";  /* رقمك في الجروب */
-  var FIELD_BRANCH = "entry.1354367915"; /* رقم الفرع */
+  var FIELD_NICK   = "entry.1354367915"; /* لقبك في الجروب  */
   var STORE_KEY = "flora.member.v2";
 
   /* ===== data the bank can grow into, without touching the layout ===== */
@@ -440,7 +440,7 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var gate = $("gate"), welcome = $("welcome"), form = $("form"), cta = $("cta"),
-      ctaLbl = $("ctaLbl"), errEl = $("err"), numEl = $("num"), branchEl = $("branch"),
+      ctaLbl = $("ctaLbl"), errEl = $("err"), numEl = $("num"), nickEl = $("nick"),
       teaserEl = document.querySelector(".teaser");
 
   /* ---------- decorative petals ---------- */
@@ -514,10 +514,10 @@
   }
 
   /* ---------- send the entry to the bank's sheet ---------- */
-  function sendToBank(number, branch){
+  function sendToBank(number, nick){
     var data = new FormData();
     data.append(FIELD_NUMBER, number);
-    data.append(FIELD_BRANCH, branch);
+    data.append(FIELD_NICK, nick);
 
     /* primary: a plain cross-origin form POST (works from a static page, no keys) */
     var viaFetch = fetch(ENDPOINT, { method:"POST", mode:"no-cors", body:data })
@@ -530,7 +530,7 @@
       return new Promise(function(resolve){
         var f = document.createElement("form");
         f.method = "POST"; f.action = ENDPOINT; f.target = "gf-sink"; f.style.display = "none";
-        [[FIELD_NUMBER,number],[FIELD_BRANCH,branch]].forEach(function(pair){
+        [[FIELD_NUMBER,number],[FIELD_NICK,nick]].forEach(function(pair){
           var i = document.createElement("input");
           i.type = "hidden"; i.name = pair[0]; i.value = pair[1];
           f.appendChild(i);
@@ -578,19 +578,20 @@
     e.preventDefault();
     clearErr();
     var number = cleanNumber(numEl.value);
-    var branch = cleanNumber(branchEl.value);
+    var nick = cleanNick(nickEl.value);
 
     if (!number) { numEl.focus(); return showErr("اكتب رقمك"); }
     if (!/^0\d{10}$/.test(number)) { numEl.focus(); return showErr("الرقم لازم 11 رقم ويبدأ بـ 0، مثال: 01093468758"); }
-    if (!branch) { branchEl.focus(); return showErr("اكتب رقم فرعك"); }
+    if (!nick) { nickEl.focus(); return showErr("اكتب لقبك في الجروب"); }
+    if (nick.length < 2) { nickEl.focus(); return showErr("اللقب قصير أوي"); }
 
     cta.disabled = true;
     ctaLbl.innerHTML = 'بيتم التسجيل<span class="dots"></span>';
 
-    var member = { number:number, branch:branch, ts:Date.now() };
+    var member = { number:number, nick:nick, ts:Date.now() };
 
     var started = Date.now();
-    sendToBank(number, branch).then(function(){
+    sendToBank(number, nick).then(function(){
       var wait = Math.max(0, 900 - (Date.now() - started));
       setTimeout(function(){
         try { localStorage.setItem(STORE_KEY, JSON.stringify(member)); } catch(err){}
@@ -605,11 +606,7 @@
     var v = cleanNumber(numEl.value);
     if (v !== numEl.value) numEl.value = v;
   });
-  branchEl.addEventListener("input", function(){
-    var v = cleanNumber(branchEl.value);
-    if (v !== branchEl.value) branchEl.value = v;
-  });
-  branchEl.addEventListener("keydown", function(e){
+  nickEl.addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", {cancelable:true})); }
   });
 
@@ -619,7 +616,7 @@
     welcome.classList.remove("on");
     gate.hidden = false;
     gate.classList.remove("out");
-    numEl.value = ""; branchEl.value = "";
+    numEl.value = ""; nickEl.value = "";
     clearErr();
     relock();
     setTimeout(function(){ numEl.focus(); }, 120);
@@ -631,7 +628,7 @@
     if (!raw) return;
     try {
       var m = JSON.parse(raw);
-      if (m && m.number && m.branch) {
+      if (m && m.number && m.nick) {
         gate.hidden = true;
         gate.classList.remove("out");
         welcome.classList.add("on");
