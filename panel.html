@@ -219,7 +219,7 @@
   /* ---------- load + render ---------- */
   function load(){
     setStatus("بيحمّل المحتوى...");
-    return fetch(API + "?action=content", { cache:"no-store" })
+    return fetch(API + "?action=content&t=" + Date.now(), { cache:"no-store" })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (!d || !d.ok) throw new Error("bad");
