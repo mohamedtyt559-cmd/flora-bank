@@ -362,7 +362,7 @@
 
     <form id="form" novalidate>
       <div class="field">
-        <input id="num" name="num" type="text" inputmode="numeric" autocomplete="off" placeholder=" " maxlength="11" enterkeyhint="next">
+        <input id="num" name="num" type="tel" autocomplete="off" placeholder=" " maxlength="18" enterkeyhint="next">
         <label for="num">رقمك في الجروب</label>
         <span class="bar"></span>
       </div>
@@ -495,7 +495,13 @@
       return String.fromCharCode(d.charCodeAt(0) - 0x06F0 + 48);
     });
   }
-  function cleanNumber(v){ return toAsciiDigits(v).replace(/[^\d]/g,"").slice(0,11); }
+  function cleanNumber(v){ return toAsciiDigits(v).replace(/[^\d]/g,"").slice(0,15); }
+  function cleanPhone(v){
+    var s = toAsciiDigits(v).trim();
+    var plus = s.charAt(0) === "+";
+    var digits = s.replace(/\D/g, "").slice(0, 15);
+    return (plus ? "+" : "") + digits;
+  }
   function cleanNick(v){ return String(v).replace(/\s+/g," ").trim().slice(0,40); }
   function showErr(msg){
     errEl.textContent = msg;
@@ -577,11 +583,16 @@
   form.addEventListener("submit", function(e){
     e.preventDefault();
     clearErr();
-    var number = cleanNumber(numEl.value);
+    var number = cleanPhone(numEl.value);
     var nick = cleanNick(nickEl.value);
+    var digits = number.replace(/\D/g, "");
+    var intl = number.charAt(0) === "+";
+    var good = intl
+      ? (digits.length >= 8 && digits.length <= 15)
+      : ((digits.charAt(0) === "0" && digits.length >= 9) || (digits.length >= 10 && digits.length <= 15));
 
     if (!number) { numEl.focus(); return showErr("اكتب رقمك"); }
-    if (!/^0\d{10}$/.test(number)) { numEl.focus(); return showErr("الرقم لازم 11 رقم ويبدأ بـ 0، مثال: 01093468758"); }
+    if (!good) { numEl.focus(); return showErr("الرقم مش صح. لو مش مصري اكتبه بالكود الدولي، مثال: +201093468758"); }
     if (!nick) { nickEl.focus(); return showErr("اكتب لقبك في الجروب"); }
     if (nick.length < 2) { nickEl.focus(); return showErr("اللقب قصير أوي"); }
 
@@ -603,7 +614,7 @@
   });
 
   numEl.addEventListener("input", function(){
-    var v = cleanNumber(numEl.value);
+    var v = cleanPhone(numEl.value);
     if (v !== numEl.value) numEl.value = v;
   });
   nickEl.addEventListener("keydown", function(e){
@@ -815,7 +826,7 @@
   }
   (function loadContent(){
     if (!API || API.indexOf("http") !== 0) return;
-    fetch(API + "?action=content", { cache: "no-store" })
+    fetch(API + "?action=content&t=" + Date.now(), { cache: "no-store" })
       .then(function(r){ return r.json(); })
       .then(function(d){ if (d && d.ok && d.sections) applyContent(d.sections); })
       .catch(function(){});
