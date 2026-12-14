@@ -745,6 +745,82 @@
     ]
   };
 
+  /* ===== المحتوى الحي: بيتقرأ من ملف البنك، ولو الشبكة وقعت بيشتغل اللي في الصفحة ===== */
+  var API = "https://script.google.com/macros/s/AKfycbwPgYF0ieb8lg_yl-b2QvuvOTB1rTqlgZdLBXD0YMlh-40Y6SNUzrPZvq0oyKX80CeGvA/exec";
+
+  function splitMembers(str){
+    return String(str || "").split(/[،,]/).map(function(t){ return t.trim(); }).filter(Boolean).map(function(t){
+      var tags = [];
+      var name = t.replace(/\s*\(([^)]*)\)/g, function(_, g){ tags.push(g.trim()); return ""; }).trim();
+      var o = { nick: name || t };
+      tags.forEach(function(g){
+        if (!g) return;
+        if (g.charAt(0) === "#") o.slot = parseInt(g.slice(1), 10) || g.slice(1);
+        else o.ep = g;
+      });
+      return o;
+    });
+  }
+  function splitList(str){
+    return String(str || "").split(/[،,]/).map(function(t){ return t.trim(); }).filter(Boolean);
+  }
+  function groupBy(rows, key){
+    var out = [], idx = {};
+    rows.forEach(function(r){
+      var g = String(r[key] == null ? "" : r[key]);
+      if (!(g in idx)) { idx[g] = out.length; out.push({ name: g, rows: [] }); }
+      out[idx[g]].rows.push(r);
+    });
+    return out;
+  }
+  function applyContent(sec){
+    if (sec.bankRanks){
+      DATA.bankGroups = groupBy(sec.bankRanks, "group").map(function(g){
+        return { name: g.name, ranks: g.rows.map(function(r){
+          var o = { title: r.title };
+          var mm = splitMembers(r.members);
+          if (mm.length) o.members = mm;
+          var e = parseInt(r.empty, 10);
+          if (e > 0) o.empty = e;
+          return o;
+        })};
+      });
+    }
+    if (sec.bankMembers){
+      DATA.members = sec.bankMembers.map(function(r){ return { letter: r.letter, nick: r.nick, ep: r.ep }; });
+    }
+    if (sec.store){
+      DATA.storeGroups = groupBy(sec.store, "group").map(function(g){
+        return { name: g.name, items: g.rows.map(function(r){ return { name: r.name, dur: r.dur, price: r.price }; }) };
+      });
+    }
+    if (sec.ranks){
+      DATA.ranks = sec.ranks.map(function(r){ return { rank: r.rank, msgs: r.msgs, mem: r.mem, note: r.note }; });
+    }
+    if (sec.departments){
+      DATA.departments = sec.departments.map(function(r){
+        return { name: r.name, leader: r.leader, deputy: r.deputy, members: splitList(r.members) };
+      });
+    }
+    if (sec.warnings){
+      DATA.warnings = sec.warnings.map(function(r){ return { nick: r.nick, count: parseInt(r.count, 10) || 0, last: r.last }; });
+    }
+    if (sec.notes){
+      sec.notes.forEach(function(r){
+        if (r.key === "rankNote") DATA.rankNote = r.value;
+        if (r.key === "storeNote") DATA.storeNote = r.value;
+      });
+    }
+    if (current) showSection(current);
+  }
+  (function loadContent(){
+    if (!API || API.indexOf("http") !== 0) return;
+    fetch(API + "?action=content", { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d && d.ok && d.sections) applyContent(d.sections); })
+      .catch(function(){});
+  })();
+
   /* ---------- tiny DOM helpers ---------- */
   function el(tag, cls, text){
     var e = document.createElement(tag);
@@ -892,8 +968,30 @@
 
   /* ---------- 5. الإدارات ---------- */
   function departmentsView(box){
-    emptyState(box, "لسه مفيش إدارات متسجلة",
-      "الإدارات هتظهر هنا أول ما المؤسس يضيفها في ملف البنك: اسم الإدارة، الليدر، النائب، وأعضاء الإدارة.");
+    var list = DATA.departments || [];
+    if (!list.length){
+      emptyState(box, "لسه مفيش إدارات متسجلة",
+        "الإدارات هتظهر هنا أول ما تتضاف من لوحة التحكم: اسم الإدارة، الليدر، النائب، وأعضاء الإدارة.");
+      return;
+    }
+    list.forEach(function(d){
+      var card = add(box, "div", "rankcard");
+      var rt = add(card, "div", "rt");
+      add(rt, "b", null, d.name || "إدارة");
+      if (d.members && d.members.length) add(rt, "span", null, membersLabel(d.members.length));
+      var lines = [];
+      if (d.leader) lines.push("الليدر: " + d.leader);
+      if (d.deputy) lines.push("النائب: " + d.deputy);
+      if (d.members && d.members.length) lines.push("الأعضاء: " + d.members.join("، "));
+      if (lines.length){
+        var ml = add(card, "div", "mlist");
+        lines.forEach(function(t){
+          var row = add(ml, "div", "mrow");
+          add(row, "i");
+          add(row, "span", null, t);
+        });
+      }
+    });
   }
 
   var SECTIONS = {
