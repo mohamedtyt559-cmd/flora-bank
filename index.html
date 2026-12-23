@@ -915,7 +915,7 @@
 
   /* ---------- 2. شروط الترقيات ---------- */
   function ranksView(box){
-    add(box, "div", "noteCard", DATA.rankNote);
+    if (DATA.rankNote) add(box, "div", "noteCard", DATA.rankNote);
     var wrap = add(box, "div", "ladder");
     DATA.ranks.forEach(function(r, i){
       var row = add(wrap, "div", "lrow");
@@ -941,7 +941,7 @@
         add(row, "span", "price", it.price);
       });
     });
-    add(box, "div", "noteCard", DATA.storeNote);
+    if (DATA.storeNote) add(box, "div", "noteCard", DATA.storeNote);
   }
 
   /* ---------- 4. الإنذارات ---------- */
