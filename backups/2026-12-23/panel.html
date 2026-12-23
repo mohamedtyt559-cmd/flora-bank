@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLORA BANK - لوحة التحكم</title>
+<meta name="theme-color" content="#08080a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff6fae; --pink-2:#ff9ecb; --gold:#e9c987;
+    --font:"Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:var(--font); color:#eef1f6; background:#07070a;
+    background-image:radial-gradient(120% 80% at 50% -10%, #1d2028 0%, #0b0c10 45%, #050507 100%);
+    min-height:100vh; padding:18px 12px 40px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin:6px 0 18px}
+  .brand{
+    font-size:22px;font-weight:900;letter-spacing:.16em;
+    background:linear-gradient(180deg,#fff,#cfd6e0 55%,#8f97a4);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{font-size:12px;letter-spacing:.2em;color:#8d96a4;font-weight:700;margin-top:2px}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),linear-gradient(180deg,#12141a,#0a0b0f);
+    border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:18px 16px;
+    box-shadow:0 24px 60px -30px #000;
+  }
+  label{display:block;font-size:12px;font-weight:800;color:#9aa3b1;margin:0 0 6px}
+  input,textarea{
+    width:100%;min-height:46px;padding:10px 12px;border-radius:13px;
+    background:linear-gradient(180deg,#0b0c10,#15171d);
+    border:1px solid rgba(255,255,255,.14); color:#fff;
+    font-family:var(--font);font-size:15px;font-weight:600;outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  input:focus,textarea:focus{border-color:rgba(255,111,174,.7);box-shadow:0 0 0 3px rgba(255,111,174,.14)}
+  button{font-family:var(--font);cursor:pointer;border:0;border-radius:14px}
+  .primary{
+    width:100%;height:52px;margin-top:12px;font-size:16px;font-weight:900;color:#0b0c10;
+    background:linear-gradient(180deg,#fff,#dfe4ec 45%,#b3bbc7);
+    box-shadow:0 14px 30px -16px #000, inset 0 1px 0 #fff;
+  }
+  .primary:disabled{filter:saturate(.4) brightness(.9)}
+  .msg{min-height:18px;margin:10px 0 0;font-size:12.5px;font-weight:800;color:#ff7b9c;text-align:center}
+  .msg.ok{color:#7ee2b0}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch}
+  .tab{
+    flex:0 0 auto;padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:800;
+    color:#cdd5e1;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.13);white-space:nowrap;
+  }
+  .tab.on{color:#0b0c10;background:linear-gradient(180deg,#ffd0e6,#ff6fae);border-color:transparent}
+  .rowcard{
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:12px; margin-bottom:10px;
+  }
+  .rowcard .grid{display:grid;gap:8px}
+  .rowcard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .rowcard .num{font-size:11px;font-weight:800;color:#7f8896;letter-spacing:.08em}
+  .del{
+    background:rgba(255,111,174,.12);color:#ffb3d1;border:1px solid rgba(255,111,174,.4);
+    padding:5px 10px;font-size:11.5px;font-weight:800;border-radius:999px;
+  }
+  .addrow{
+    width:100%;height:44px;margin:2px 0 14px;font-size:13.5px;font-weight:800;color:#c7cfdb;
+    background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.24);border-radius:14px;
+  }
+  .savebar{position:sticky;bottom:0;padding:10px 0 6px;background:linear-gradient(180deg,rgba(7,7,10,0),#07070a 40%)}
+  .status{display:block;text-align:center;font-size:12px;font-weight:800;color:#8d96a4;min-height:16px;margin-top:8px}
+  .status.ok{color:#7ee2b0}
+  .status.err{color:#ff7b9c}
+  .ghost{
+    width:100%;margin-top:6px;height:44px;font-size:13px;font-weight:800;color:#9aa3b1;
+    background:none;border:1px solid rgba(255,255,255,.16);border-radius:14px;
+  }
+  .hint{font-size:11.5px;line-height:1.8;color:#78818f;margin:10px 2px 0;text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">FLORA BANK</div>
+    <div class="sub">لوحة التحكم</div>
+  </header>
+
+  <section id="login" class="card">
+    <label for="pass">الرقم السري</label>
+    <input id="pass" type="password" inputmode="numeric" autocomplete="off" enterkeyhint="go">
+    <button id="go" class="primary">دخول</button>
+    <p id="msg" class="msg"></p>
+    <p class="hint">الرقم السري بيتشيك في السيرفر، مش مخزّن في الصفحة.</p>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <label for="newpass">الرقم السري الجديد</label>
+    <input id="newpass" type="password" autocomplete="off" enterkeyhint="go">
+    <label for="newpass2" style="margin-top:10px">تأكيد الرقم السري</label>
+    <input id="newpass2" type="password" autocomplete="off" enterkeyhint="go">
+    <button id="setbtn" class="primary">تسجيل الرقم السري</button>
+    <p id="setmsg" class="msg"></p>
+    <p class="hint">الشاشة دي بتظهر مرة واحدة بس وقت الإعداد.</p>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tabs" id="tabs"></div>
+    <div id="editor"></div>
+    <div class="savebar">
+      <button id="save" class="primary">حفظ التغييرات</button>
+      <span id="status" class="status"></span>
+    </div>
+    <button id="out" class="ghost">خروج</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var API = "https://script.google.com/macros/s/AKfycbwPgYF0ieb8lg_yl-b2QvuvOTB1rTqlgZdLBXD0YMlh-40Y6SNUzrPZvq0oyKX80CeGvA/exec";
+  var TOKEN_KEY = "flora.panel.token";
+
+  var SECTIONS = [
+    { key:"bankRanks", title:"الرتب والأعضاء", fields:[
+      { k:"group",   label:"المجموعة (فاضية = بدون عنوان)" },
+      { k:"title",   label:"الرتبة" },
+      { k:"members", label:"الأعضاء: اسم (نقاط) أو اسم (#رقم الخانة)، بينهم فاصلة" },
+      { k:"empty",   label:"خانات فاضية (رقم)" }
+    ]},
+    { key:"bankMembers", title:"أعضاء البنك", fields:[
+      { k:"letter", label:"الحرف" },
+      { k:"nick",   label:"الاسم" },
+      { k:"ep",     label:"النقاط" }
+    ]},
+    { key:"store", title:"المتجر", fields:[
+      { k:"group", label:"القسم" },
+      { k:"name",  label:"الحاجة" },
+      { k:"dur",   label:"المدة" },
+      { k:"price", label:"السعر" }
+    ]},
+    { key:"ranks", title:"شروط الترقيات", fields:[
+      { k:"rank", label:"الرتبة" },
+      { k:"msgs", label:"الرسائل يوميًا" },
+      { k:"mem",  label:"الأعضاء أسبوعيًا" },
+      { k:"note", label:"ملاحظة" }
+    ]},
+    { key:"departments", title:"الإدارات", fields:[
+      { k:"name",    label:"اسم الإدارة" },
+      { k:"leader",  label:"الليدر" },
+      { k:"deputy",  label:"النائب" },
+      { k:"members", label:"الأعضاء، بينهم فاصلة" }
+    ]},
+    { key:"warnings", title:"الإنذارات", fields:[
+      { k:"nick",  label:"الاسم" },
+      { k:"count", label:"عدد الإنذارات" },
+      { k:"last",  label:"آخر إنذار" }
+    ]},
+    { key:"notes", title:"ملاحظات الأقسام", fields:[
+      { k:"key",   label:"المفتاح: rankNote أو storeNote" },
+      { k:"value", label:"النص" }
+    ]}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { rows:{}, current:null };
+
+  function post(body){
+    return fetch(API, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); });
+  }
+
+  function setMsg(text, ok){
+    var el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (ok ? " ok" : "");
+  }
+  function setStatus(text, kind){
+    var el = $("status");
+    el.textContent = text || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  /* ---------- login ---------- */
+  function login(){
+    var pass = $("pass").value;
+    if (!pass) { setMsg("اكتب الرقم السري"); return; }
+    $("go").disabled = true;
+    setMsg("بيتحقق...", true);
+    post({ action:"login", pass: pass }).then(function(d){
+      $("go").disabled = false;
+      if (d && d.ok && d.token){
+        try { sessionStorage.setItem(TOKEN_KEY, d.token); } catch(e){}
+        setMsg("");
+        openPanel();
+      } else if (d && d.error === "wrong"){
+        setMsg("الرقم السري غلط");
+      } else if (d && d.error === "not_set"){
+        setMsg("لسه مفيش رقم سري متسجل");
+      } else {
+        setMsg("مش قادر أدخل دلوقتي، جرب تاني");
+      }
+    }).catch(function(){
+      $("go").disabled = false;
+      setMsg("مشكلة في الاتصال، جرب تاني");
+    });
+  }
+
+  /* ---------- load + render ---------- */
+  function load(){
+    setStatus("بيحمّل المحتوى...");
+    return fetch(API + "?action=content&t=" + Date.now(), { cache:"no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || !d.ok) throw new Error("bad");
+        state.rows = d.sections || {};
+        renderTabs();
+        showSection(SECTIONS[0].key);
+        setStatus("آخر تحديث: " + (d.updated || "—"));
+      })
+      .catch(function(){ setStatus("مش قادر أحمّل المحتوى", "err"); });
+  }
+
+  function renderTabs(){
+    var box = $("tabs");
+    box.innerHTML = "";
+    SECTIONS.forEach(function(s){
+      var b = document.createElement("button");
+      b.className = "tab" + (s.key === state.current ? " on" : "");
+      b.type = "button";
+      b.textContent = s.title;
+      b.addEventListener("click", function(){ showSection(s.key); });
+      box.appendChild(b);
+    });
+  }
+
+  function showSection(key){
+    state.current = key;
+    renderTabs();
+    var sec = SECTIONS.filter(function(s){ return s.key === key; })[0];
+    var rows = (state.rows[key] || []).slice();
+    var box = $("editor");
+    box.innerHTML = "";
+
+    rows.forEach(function(row, i){ box.appendChild(rowCard(sec, row, i)); });
+
+    var add = document.createElement("button");
+    add.type = "button";
+    add.className = "addrow";
+    add.textContent = "+ إضافة صف";
+    add.addEventListener("click", function(){
+      var empty = {};
+      sec.fields.forEach(function(f){ empty[f.k] = ""; });
+      state.rows[key] = state.rows[key] || [];
+      state.rows[key].push(empty);
+      showSection(key);
+    });
+    box.appendChild(add);
+  }
+
+  function rowCard(sec, row, index){
+    var card = document.createElement("div");
+    card.className = "rowcard";
+
+    var head = document.createElement("div");
+    head.className = "head";
+    var num = document.createElement("span");
+    num.className = "num";
+    num.textContent = "صف " + (index + 1);
+    head.appendChild(num);
+
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "حذف";
+    del.addEventListener("click", function(){
+      state.rows[state.current].splice(index, 1);
+      showSection(state.current);
+    });
+    head.appendChild(del);
+    card.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    sec.fields.forEach(function(f){
+      var lab = document.createElement("label");
+      lab.textContent = f.label;
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = row[f.k] == null ? "" : String(row[f.k]);
+      inp.addEventListener("input", function(){ row[f.k] = inp.value; });
+      grid.appendChild(lab);
+      grid.appendChild(inp);
+    });
+    card.appendChild(grid);
+    return card;
+  }
+
+  function save(){
+    var token = null;
+    try { token = sessionStorage.getItem(TOKEN_KEY); } catch(e){}
+    if (!token) { openLogin(); return; }
+    var key = state.current;
+    var rows = (state.rows[key] || []).filter(function(r){
+      return Object.keys(r).some(function(k){ return String(r[k] || "").trim() !== ""; });
+    });
+    if (!rows.length){ setStatus("مفيش صفوف تحفظها", "err"); return; }
+    $("save").disabled = true;
+    setStatus("بيحفظ...");
+    post({ action:"save", token: token, section: key, rows: rows }).then(function(d){
+      $("save").disabled = false;
+      if (d && d.ok){
+        setStatus("اتحفظ ✓ التعديل ظاهر على الموقع", "ok");
+      } else if (d && (d.error === "expired" || d.error === "no_session")){
+        setStatus("انتهت الجلسة، ادخل تاني", "err");
+        openLogin();
+      } else {
+        setStatus("الحفظ فشل، جرب تاني", "err");
+      }
+    }).catch(function(){
+      $("save").disabled = false;
+      setStatus("مشكلة في الاتصال", "err");
+    });
+  }
+
+  /* ---------- screens ---------- */
+  function openPanel(){
+    $("login").hidden = true;
+    $("panel").hidden = false;
+    load();
+  }
+  function openLogin(){
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("panel").hidden = true;
+    $("setup").hidden = true;
+    $("login").hidden = false;
+    $("pass").value = "";
+    $("pass").focus();
+  }
+
+  /* ---------- setup (one time) ---------- */
+  var SETUP = "";
+  try { SETUP = new URLSearchParams(location.search).get("setup") || ""; } catch(e){}
+
+  function setPass(){
+    var a = $("newpass").value, b = $("newpass2").value;
+    var el = $("setmsg");
+    if (!a || a.length < 4){ el.className = "msg"; el.textContent = "الرقم السري لازم 4 حروف أو أرقام على الأقل"; return; }
+    if (a !== b){ el.className = "msg"; el.textContent = "الرقمين مش زي بعض"; return; }
+    $("setbtn").disabled = true;
+    el.className = "msg ok"; el.textContent = "بيتسجل...";
+    post({ action:"setpass", setup: SETUP, pass: a }).then(function(d){
+      $("setbtn").disabled = false;
+      if (d && d.ok){
+        el.className = "msg ok"; el.textContent = "تم. الرقم السري اتسجل";
+        setTimeout(openLogin, 1200);
+      } else if (d && d.error === "already_set"){
+        el.className = "msg"; el.textContent = "فيه رقم سري متسجل بالفعل";
+      } else {
+        el.className = "msg"; el.textContent = "مش قادر أسجله، جرب تاني";
+      }
+    }).catch(function(){
+      $("setbtn").disabled = false;
+      el.className = "msg"; el.textContent = "مشكلة في الاتصال";
+    });
+  }
+  $("setbtn").addEventListener("click", setPass);
+
+  $("go").addEventListener("click", login);
+  $("pass").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+  $("save").addEventListener("click", save);
+  $("out").addEventListener("click", openLogin);
+
+  (function start(){
+    if (SETUP){
+      $("login").hidden = true;
+      $("panel").hidden = true;
+      $("setup").hidden = false;
+      $("newpass").focus();
+      return;
+    }
+    var token = null;
+    try { token = sessionStorage.getItem(TOKEN_KEY); } catch(e){}
+    if (token) openPanel(); else openLogin();
+  })();
+})();
+</script>
+</body>
+</html>
