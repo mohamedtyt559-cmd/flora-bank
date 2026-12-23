@@ -946,6 +946,11 @@
 
   /* ---------- 4. الإنذارات ---------- */
   function warningsView(box){
+    if (!DATA.warnings.length){
+      emptyState(box, "مفيش إنذارات",
+        "لسه محدش خد إنذار. الإنذارات هتظهر هنا أول ما تتسجل من لوحة التحكم.");
+      return;
+    }
     var input = add(box, "input", "search");
     input.type = "search";
     input.placeholder = "ابحث باللقب";
