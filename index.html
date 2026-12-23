@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FLORA BANK</title>
+<title>N.O.V ⚜️ NOVA</title>
 <meta name="theme-color" content="#08080a">
-<meta name="description" content="FLORA BANK — سجّل رقمك ولقبك في الجروب.">
+<meta name="description" content="N.O.V ⚜️ NOVA — سجّل رقمك ولقبك في الجروب.">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -356,7 +356,7 @@
           <circle cx="50" cy="50" r="12" fill="url(#coreG)"/>
         </g>
       </svg>
-      <h1 class="wordmark">FLORA BANK</h1>
+      <h1 class="wordmark">N.O.V ⚜️ NOVA</h1>
       <p class="tagline">سجل الأعضاء</p>
     </div>
 
@@ -373,7 +373,7 @@
       </div>
       <p class="err" id="err" role="alert" aria-live="polite"></p>
       <button class="cta" id="cta" type="submit"><span class="lbl" id="ctaLbl">تسجيل</span><span class="gloss"></span></button>
-      <p class="hint">رقمك ولقبك بيتحفظوا في سجل البنك</p>
+      <p class="hint">رقمك ولقبك بيتحفظوا على جهازك</p>
     </form>
   </section>
 
@@ -407,12 +407,12 @@
       </button>
       <div class="vtitles">
         <h3 class="vtitle" id="vtitle">—</h3>
-        <p class="vsub" id="vsub">FLORA BANK</p>
+        <p class="vsub" id="vsub">N.O.V ⚜️ NOVA</p>
       </div>
     </div>
     <div class="vbody" id="vbody"></div>
   </section>
-  <div class="foot">FLORA BANK</div>
+  <div class="foot">N.O.V ⚜️ NOVA</div>
 </main>
 
 <iframe name="gf-sink" id="gf-sink" title="sink" style="position:absolute;width:0;height:0;border:0;opacity:0;pointer-events:none"></iframe>
@@ -421,10 +421,10 @@
 (function(){
   "use strict";
 
-  /* ===== config: the bank's Google Form (writes into the FLORA BANK sheet) ===== */
-  var ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSenRyBDNEXXVT9VjN1s3a17V4uKEWJLM4q0zD3WI5TBHNVMEw/formResponse";
-  var FIELD_NUMBER = "entry.998855909";  /* رقمك في الجروب */
-  var FIELD_NICK   = "entry.1354367915"; /* لقبك في الجروب  */
+  /* ===== config: Google Form link is switched off (the form itself is kept in Google) ===== */
+  var ENDPOINT = "";
+  var FIELD_NUMBER = "";  /* معطّل */
+  var FIELD_NICK   = "";  /* معطّل */
   var STORE_KEY = "flora.member.v2";
 
   /* ===== data the bank can grow into, without touching the layout ===== */
@@ -521,6 +521,8 @@
 
   /* ---------- send the entry to the bank's sheet ---------- */
   function sendToBank(number, nick){
+    /* الفورم مقفول من الموقع: التسجيل بيتحفظ على جهاز الزائر بس */
+    if (!ENDPOINT) return Promise.resolve(true);
     var data = new FormData();
     data.append(FIELD_NUMBER, number);
     data.append(FIELD_NICK, nick);
@@ -676,12 +678,12 @@
     try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
   });
 
-  /* ===== data taken from the FLORA BANK workbook (🌸 𝐅𝐋𝐎𝐑𝐀 𝐁𝐀𝐍𝐊) ===== */
+  /* ===== بيانات البنك: بتتقرأ من ملف المحتوى، ولو الشبكة وقعت بيشتغل اللي في الصفحة ===== */
   var DATA = {
     bankGroups: [
       { name: "الإدارة العليا", ranks: [
-        { title: "المؤسس", members: [{ nick: "ناروتو", ep: "∞" }] },
-        { title: "نائب المؤس", members: [{ nick: "ميدوريا", ep: "∞" }] }
+        { title: "المؤسس", members: [{ nick: "تانجيرو" }] },
+        { title: "نائب المؤس" }
       ]},
       { name: "", ranks: [
         { title: "الإمبراطور", empty: 1 },
@@ -696,19 +698,17 @@
         { title: "نائب الأدميرال ❄️", empty: 1 },
         { title: "عميد 🧧", empty: 4 },
         { title: "التشيبوبوكاي 🐉", empty: 4 },
-        { title: "الفارس ⚔️", members: [{ nick: "نيزوكو", slot: 1 }] },
-        { title: "الملازم 🕵️", members: [{ nick: "ثورفين", slot: 1 }] },
+        { title: "الفارس ⚔️" },
+        { title: "الملازم 🕵️" },
         { title: "حامل البريق 🏅", empty: 7 },
-        { title: "حامل الراية 🏳️", members: [{ nick: "الوكا", slot: 1 }, { nick: "تانجرو", ep: "80k", slot: 2 }] },
-        { title: "مشرف تدريبي 🥭", members: [{ nick: "استولفو", slot: 1 }, { nick: "غون", slot: 2 }, { nick: "ايرين", slot: 3 }] }
+        { title: "حامل الراية 🏳️" },
+        { title: "مشرف تدريبي 🥭" }
       ]}
     ],
     members: [
-      { letter: "أ", nick: "اوراهارا", ep: "100k" },
-      { letter: "س", nick: "سوهو", ep: "40k" },
-      { letter: "هـ", nick: "هيناتا", ep: "700k" }
+      { letter: "ت", nick: "تانجيرو" }
     ],
-    rankNote: "يجب استيفاء شرط التفاعل وعدد الأعضاء معًا، وتُراجع الترقيات من الإدارة العليا.",
+    rankNote: "",
     ranks: [
       { rank: "مشرف تدريبي", msgs: "200", mem: "—", note: "بداية سلم الترقيات الخاصة" },
       { rank: "حامل الراية", msgs: "400", mem: "2", note: "" },
@@ -747,13 +747,8 @@
         { name: "حماية اللقب", dur: "3 أيام", price: "350K" }
       ]}
     ],
-    storeNote: "في حال مخالفة القوانين وحذف الإنذارات كل شوي، راح يكون فيه طرد مؤبد.",
-    warnings: [
-      { nick: "ثورفين", count: 1, last: "2026/12/11" },
-      { nick: "ايرين", count: 2, last: "2026/12/11" },
-      { nick: "تانجرو", count: 3, last: "2026/12/12" },
-      { nick: "ايتشيغو", count: 1, last: "2026/12/13" }
-    ]
+    storeNote: "",
+    warnings: []
   };
 
   /* ===== المحتوى الحي: بيتقرأ من ملف البنك، ولو الشبكة وقعت بيشتغل اللي في الصفحة ===== */
